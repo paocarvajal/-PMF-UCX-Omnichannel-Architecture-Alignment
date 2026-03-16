@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PMF UCX: Omnichannel Architecture Alignment</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background-color: #0d1117;
+            color: #c9d1d9;
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            padding: 40px;
+            line-height: 1.6;
+        }
+        .container {
+            max-width: 95%; /* Expanded to use full screen real estate */
+            margin: 0 auto;
+        }
+        h1 {
+            color: #ffffff;
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        h2 {
+            color: #ffffff;
+            font-size: 1.5rem;
+            margin-top: 40px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .description {
+            font-size: 1.1rem;
+            color: #8b949e;
+            margin-bottom: 40px;
+        }
+        .legend-container {
+            background: rgba(22, 27, 34, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 40px;
+            backdrop-filter: blur(10px);
+        }
+        .legend-title {
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 8px;
+        }
+        .color-box {
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+        }
+        .cb-ppt { background: #161B22; border: 1px solid #8B949E; }
+        .cb-reality { background: #1E3A8A; border: 1px solid #60A5FA; }
+        .cb-target { background: #064E3B; border: 1px solid #34D399; }
+        .cb-co { background: #7F1D1D; border: 1px solid #FCA5A5; }
+        
+        .mermaid-wrapper {
+            background: rgba(255,255,255,0.02);
+            border-radius: 12px;
+            padding: 30px;
+            margin: 20px 0;
+            border: 1px solid rgba(255,255,255,0.05);
+            overflow-x: auto; /* Enables horizontal scrolling */
+            text-align: center;
+        }
+        /* Override Mermaid's default inline styles to prevent aggressive shrinking */
+        .mermaid svg {
+            max-width: none !important;
+            width: 100% !important;
+            min-width: 1400px; /* Forces the diagram to remain large and readable */
+            height: auto !important;
+        }
+        .node text {
+            font-size: 16px !important; /* Forces legible text size */
+        }
+        .context-note {
+            font-style: italic;
+            color: #8b949e;
+            margin-bottom: 20px;
+            font-size: 0.95rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>⚡ PMF UCX: Omnichannel Architecture Alignment</h1>
+    <p class="description">
+        This visual matrix maps the critical deviations between the documented offline strategy (PPT) and the operational reality (Transcript). It establishes the exact "Should Be" state and isolates the <strong>Change Orders</strong> required from the Tech Team (Vishnu/Karina) before production Go-Live.
+    </p>
+
+    <div class="legend-container">
+        <div class="legend-title">🎨 Visual Legend / Color Key</div>
+        <div class="legend-item"><div class="color-box cb-ppt"></div><span><strong>Dark Grey (20260303_UCX_PMF_Self Service and Flow Redes):</strong> Documented offline logic from the original slide deck.</span></div>
+        <div class="legend-item"><div class="color-box cb-reality"></div><span><strong>Deep Blue (Shams Alingment March 14th):</strong> Real-world operational constraints discovered during alignment.</span></div>
+        <div class="legend-item"><div class="color-box cb-target"></div><span><strong>Emerald Green (Should Be):</strong> The final targeted state aligned with operations.</span></div>
+        <div class="legend-item"><div class="color-box cb-co"></div><span><strong>Red Alert (Change Order):</strong> Formal request for the Tech Team to reconstruct User Stories.</span></div>
+    </div>
+
+    <h2>1. Account Recovery & OTP Routing</h2>
+    <p class="context-note">The tech team originally scoped simple "push password links" without acknowledging the deep dependency on CP/CEP database access.</p>
+    <div class="mermaid-wrapper">
+        <div class="mermaid">
+    graph TD
+        classDef ppt fill:#161B22,stroke:#8B949E,color:#fff,stroke-width:1px
+        classDef reality fill:#1E3A8A,stroke:#60A5FA,color:#fff,stroke-width:1px
+        classDef target fill:#064E3B,stroke:#34D399,color:#fff,stroke-width:2px
+        classDef co fill:#7F1D1D,stroke:#FCA5A5,color:#fff,stroke-width:3px
+
+        subgraph Account & Password Recovery Flow
+            P1[PPT: 'Forgot Password' Intent]:::ppt --> P2[PPT: Send OTP Link via WhatsApp]:::ppt
+            P2 --> P3[PPT: Account Recovered]:::ppt
+
+            T1[Transcript: Phone on file is wrong/stale]:::reality
+            T2[Transcript: SMS Fails. Agents lack CP DB access]:::reality
+            T3[Transcript: Agents use universal override code '11240299']:::reality
+            
+            P2 -.->|Reality Check: User doesn't get SMS| T1
+            T1 --> T2
+            T2 --> T3
+
+            CO1{{CHANGE ORDER: Suspend Static Magic Code}}:::co
+            CO2{{CHANGE ORDER: Build L1 Contact Update Flow BEFORE Password Link}}:::co
+            
+            T3 -.-> CO1
+            T1 -.-> CO2
+
+            S1[Should Be: IVR explicitly confirms Phone Number correctness FIRST]:::target
+            S2[Should Be: Give Agents native CP Access to update Phone]:::target
+            S3[Should Be: System triggers dynamic, time-bound OTP]:::target
+
+            CO2 --> S1
+            CO1 --> S3
+            S1 --> S2
+            S2 --> S3
+        end
+        </div>
+    </div>
+
+    <h2>2. Order Distribution & Disputes</h2>
+    <p class="context-note">The largest identified risk. Routing delayed or wrong orders to L1 creates a severe negative loop.</p>
+    <div class="mermaid-wrapper">
+        <div class="mermaid">
+    graph TD
+        classDef ppt fill:#161B22,stroke:#8B949E,color:#fff,stroke-width:1px
+        classDef reality fill:#1E3A8A,stroke:#60A5FA,color:#fff,stroke-width:1px
+        classDef target fill:#064E3B,stroke:#34D399,color:#fff,stroke-width:2px
+        classDef co fill:#7F1D1D,stroke:#FCA5A5,color:#fff,stroke-width:3px
+
+        subgraph Order Inquiry Routing
+            P4[PPT: 'Order Issue' mapped to PMF L1 Team]:::ppt --> P5[PPT: L1 Checks Salesforce Delivery Date]:::ppt
+            P5 --> P6[PPT: L1 Opens ServiceNow Delivery Investigation]:::ppt
+
+            T4[Transcript: Salesforce Date is highly inaccurate]:::reality
+            T5[Transcript: L1 tells customer 'Coming in 2 days']:::reality
+            T6[Transcript: Delivery fails = Escalated 'Fight Mode' Angry Customer]:::reality
+            
+            P5 -.->|Salesforce Inaccuracy| T4
+            T4 --> T5
+            T5 --> T6
+
+            CO3{{CHANGE ORDER: Reroute ALL Order Disputes}}:::co
+            CO4{{CHANGE ORDER: L1 Scope locked to 'App Education' only}}:::co
+            
+            T6 -.-> CO3
+            P4 -.-> CO4
+
+            S4[Should Be: Bot/IVR intercepts 'Where is my order?']:::target
+            S5[Should Be: Hard-transfer instantly to Sabritas Call Center]:::target
+
+            CO3 --> S4
+            S4 --> S5
+            CO4 --> S5
+        end
+        </div>
+    </div>
+
+    <h2>3. Ticketing Automation (ServiceNow)</h2>
+    <p class="context-note">Highlighting the "Hack Job" offline logic that Tech is currently completely disjointed from.</p>
+    <div class="mermaid-wrapper">
+        <div class="mermaid">
+    graph TD
+        classDef ppt fill:#161B22,stroke:#8B949E,color:#fff,stroke-width:1px
+        classDef reality fill:#1E3A8A,stroke:#60A5FA,color:#fff,stroke-width:1px
+        classDef target fill:#064E3B,stroke:#34D399,color:#fff,stroke-width:2px
+        classDef co fill:#7F1D1D,stroke:#FCA5A5,color:#fff,stroke-width:3px
+
+        subgraph L2 Support Escalation
+            P7[PPT: L1 seamlessly creates ServiceNow Ticket]:::ppt
+
+            T7[Transcript: ServiceNow is too slow/cumbersome]:::reality
+            T8[Transcript: Agents bypass System -> Offline Excel Tracking]:::reality
+            T9[Transcript: Excel emailed manually to L2]:::reality
+            
+            P7 -.->|System UI Friction| T7
+            T7 --> T8
+            T8 --> T9
+
+            CO5{{CHANGE ORDER: Pause ServiceNow Bot Integration rules for now}}:::co
+            
+            T9 -.-> CO5
+
+            S6[Should Be: Weeks 1-4 'Survive' using the Excel workflow]:::target
+            S7[Should Be: Deploy 'Joker' Team to batch-upload Excel logic to SNOW]:::target
+
+            CO5 --> S6
+            S6 --> S7
+        end
+        </div>
+    </div>
+</div>
+
+<script>
+    mermaid.initialize({ 
+        startOnLoad: true,
+        theme: 'dark',
+        fontFamily: 'Inter',
+        securityLevel: 'loose'
+    });
+</script>
+
+</body>
+</html>
